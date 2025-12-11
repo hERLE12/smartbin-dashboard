@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>SmartBin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; display:flex;flex-direction:column;align-items:center;padding:2rem;}
+    .card {border:1px solid #ddd;padding:1rem;border-radius:8px;width:320px;text-align:center;}
+    .level {font-size:48px;font-weight:700;}
+    .status {font-size:20px;margin-top:.5rem;}
+    .small {font-size:12px;color:#666;}
+  </style>
+  <!-- Firebase App (v9) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+    // TODO: replace the config below with your Firebase web config (or use environment variables when building)
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "SENDER_ID",
+      appId: "APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const levelEl = document.getElementById('level');
+      const statusEl = document.getElementById('status');
+      const distanceEl = document.getElementById('distance');
+      const tsEl = document.getElementById('timestamp');
+
+      const smartbinRef = ref(db, '/SmartBin');
+
+      onValue(smartbinRef, (snapshot) => {
+        const val = snapshot.val();
+        if (!val) return;
+        const level = val.level ?? 0;
+        const status = val.status ?? 'N/A';
+        const distance = val.distance ?? 0;
+        const ts = val.timestamp ?? '';
+
+        levelEl.textContent = parseFloat(level).toFixed(1) + '%';
+        statusEl.textContent = status;
+        distanceEl.textContent = parseFloat(distance).toFixed(1) + ' cm';
+        tsEl.textContent = ts;
+      });
+    });
+  </script>
+</head>
+<body>
+  <div class="card">
+    <div class="small">SmartBin Live</div>
+    <div class="level" id="level">--%</div>
+    <div class="status" id="status">--</div>
+    <div style="margin-top:8px"><span id="distance">-- cm</span></div>
+    <div class="small" id="timestamp">--</div>
+  </div>
+</body>
+</html>
